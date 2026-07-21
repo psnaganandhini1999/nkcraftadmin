@@ -1,8 +1,8 @@
 import { Grid } from "@mui/material";
 import { ButtonSec, Error, H3, P, ProdCategrySec } from "../../assets/css/styledcomponents";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import axios from "axios";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { API, DOMAIN } from "../../helper/helper";
 
 const initialContactData = {
@@ -23,9 +23,58 @@ function CreateCategory() {
     const [formData, setFormData ]: any = useState(initialContactData); 
     const [errorData, setErrorData ]: any = useState<errorIntitalData>({}); 
     const [formLoading, setFormLoading] = useState(false);
-    const [successMsgCtn, setSuccessMsgCtn] = useState("test");
+    const [successMsgCtn, setSuccessMsgCtn] = useState("");
     const [error, setError] = useState("");
     const navigate = useNavigate();
+    const params: any = useParams();
+    const [ id ]: any = useState(params?.id || "")
+    // console.log(params?.id);
+    
+    useEffect(() => {
+        if (id !== "") {
+            getFetchEditData();
+        }
+    }, [id])
+
+    const getFetchEditData = async () => {
+        const { data } = await axios.get(`${DOMAIN + API.GET_CATEGORY_BY_ID + "/" + id}`, {
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${localStorage.getItem('token')}`
+            }
+        });
+        // console.log(data);
+        if (data?.success) {
+            setFormData(data?.data);
+        }
+    }
+ 
+    const updateData = async () => {
+        try {
+            const { data } = await axios.put(`${DOMAIN + API.UPDATE_CATEGORY_BY_ID + "/" + id}`, formData, {
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                }
+            });
+            // console.log(data);
+            if (data?.success) {
+                setFormData(initialContactData)
+                console.log(data);
+                setSuccessMsgCtn(data?.message);
+                setTimeout(() => {
+                    setFormLoading(false)
+                    setSuccessMsgCtn("");
+                    navigate("/admin/categories");
+                }, 1500);
+            }
+        } catch (err: any) {
+            // console.error("Error in sending message:", err);
+            setError(err.response?.data?.message || 'Registration failed');
+        } finally {
+            setFormLoading(false);
+        }
+    }
 
     const onChange = (e: any) => {
         const {name, value} = e.target
@@ -76,15 +125,15 @@ function CreateCategory() {
                     }
                 });
                 if (data) {
-                    setFormLoading(false)
                     setFormData(initialContactData)
-                    console.log(data);
+                    // console.log(data);
                     setSuccessMsgCtn(data?.message);
                     localStorage.setItem('token', data.token);
                     localStorage.setItem('user', JSON.stringify(data?.user));
                     setTimeout(() => {
+                        setFormLoading(false)
                         setSuccessMsgCtn("");
-                        navigate("/");
+                        navigate("/admin/categories");
                     }, 1500);
                 }
             } catch (err: any) {
@@ -99,24 +148,32 @@ function CreateCategory() {
     return (
         <ProdCategrySec>
             <div className="prodCategryCtn">
-                <div className="">
-                    <H3 bigFt className="">Create Category</H3>
-                    <nav aria-label="breadcrumb">
-                        <ol className="breadcrumb">
-                            <li className="breadcrumb-item">
-                                <Link to="/admin/dashboard">Dashborad</Link>
-                            </li>
-                            <li className="breadcrumb-item" aria-current="page"><Link to="/admin/categories">Categories</Link></li>
-                            <li className="breadcrumb-item active" aria-current="page">Create Category</li>
-                        </ol>
-                    </nav>
-                </div>
+                <div className="d-flex align-items-center justify-content-between">
+                    <div className="">
+                        <H3 bigFt className="">{id !== "" ? "Edit Category" : "Create Category"}</H3>
+                        <nav aria-label="breadcrumb">
+                            <ol className="breadcrumb">
+                                <li className="breadcrumb-item">
+                                    <Link to="/admin/dashboard">Dashborad</Link>
+                                </li>
+                                <li className="breadcrumb-item" aria-current="page"><Link to="/admin/categories">Categories</Link></li>
+                                <li className="breadcrumb-item active" aria-current="page">{id !== "" ? "Edit Category" : "Create Category"}</li>
+                            </ol>
+                        </nav>
+                    </div>
+                    <ButtonSec className="button button-outline-dark py-1 px-3" onClick={() => navigate("/admin/categories")}>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#b2666c" className="bi bi-arrow-left me-2 mb-1" viewBox="0 0 16 16">
+                        <path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8"/>
+                        </svg>
+                        Back to Categories
+                    </ButtonSec>
+                </div> 
                 <div className="detailsSec p-4">
-                    {/* {successMsgCtn !== "" && ( */}
+                    {successMsgCtn !== "" && (
                         <Error type1 className="mt-0 pt-0 fw-bold">
                             {successMsgCtn} 
                         </Error>
-                    {/* )} */}
+                    )}
                     {error !== "" && (
                         <Error className="mt-0 pt-0 fw-bold">
                             {error}
@@ -186,7 +243,14 @@ function CreateCategory() {
                             </div>
                         </Grid>
                         <Grid size={{ xs: 12, sm: 12, md: 12 }} className="">
-                            <ButtonSec className="button button-primary w-100" onClick={onSubmit} type='submit'>{formLoading ? "LOADING..." : "Create Category"}</ButtonSec>
+                            {id !== "" ? (
+                                <ButtonSec className="button button-dark rounded" onClick={updateData} type='submit'>{formLoading ? "LOADING..." : "Update Category"}</ButtonSec>
+                            ) : (
+                                <ButtonSec className="button button-dark rounded" onClick={onSubmit} type='submit'>{formLoading ? "LOADING..." : "Create Category"}</ButtonSec>
+                            )}
+                            {id === "" && (
+                                <ButtonSec className="button button-outline-dark rounded px-5 py-2" onClick={() => setFormData(initialContactData)} type='button'>Reset</ButtonSec>
+                            )}
                         </Grid>
                     </Grid>
                 </div>

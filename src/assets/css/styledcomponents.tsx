@@ -184,6 +184,18 @@ export const P = styled.p<PInter>`
       color: ${brown} !important;
       font-weight: 800;
     }
+    &.active {
+      color: #277953 !important;
+      background: #7de3998c;
+      border: 1px solid #277953;
+      border-radius: 3px;
+    }
+    &.inactive {
+      color: #ff3838 !important;
+      background: #ff888863;
+      border: 1px solid #ff3838;
+      border-radius: 3px;
+    }
   `}
   ${(props: PInter) => props.smFt1 &&
       `font-size: 14px;
@@ -360,13 +372,11 @@ export const ButtonSec = styled.button`
     /* box-shadow: 0 1rem 3rem rgba(60, 60, 65, 0.911); */
     cursor: pointer;
     &.button-primary, &.button-primary a {
-      background-color: ${brown};
+      background-color: ${white};
       border: 1px solid ${brown};
-      color: ${white};
       text-decoration: none;
-      padding: 5px 24px;
+      padding: 0px 5px;
       border-radius: 5px;
-      width: 100%;
       margin: 10px 0;
     }
     &.button-dark, &.button-dark a {
@@ -417,6 +427,11 @@ export const ButtonSec = styled.button`
       border: none;
       background: ${white};
       text-decoration: underline;
+    }
+    &.button-outline-dark {
+      background: ${white};
+      border: 1px solid ${brown};
+      color: ${brown}
     }
   }
 `;
@@ -746,86 +761,35 @@ export const AllCateProductsSec = styled.div`
     color: ${white};
     text-decoration: none;
   }
-`;
-export const FooterSec = styled.div`
-  & {
-    background-color: ${pink};
-    // margin-top: 50px;
-    padding: 50px;
-  }
-`;
-
-export const ProductDetailsSec = styled.div`
-  & .breadcrumb {
-    background-color: white;
-    .breadcrumb-item {
-      padding: 10px;
-      svg {
-        vertical-align: -.125em;
-        fill: currentColor;
-        display: inline-block;
-        margin: 0 5px;
-      }
-      &::before {
-        display: none;
-      }
-      a {
-        color: ${black};
-        &:hover {
-          text-decoration: none;
-          color: ${pink};
+  &.filterSec {
+    .searchSec {
+      width: 35%;
+      position: relative;
+      input {
+        padding: 7px 20px 7px 40px;
+        border: 1px solid #d6d6d6;
+        &:focus, &:focus-visible {
+          outline: none;
         }
       }
-      @media (max-width: 767px){
-        padding: 0;
+      img{
+        position: absolute;
+        left: 12px;
+        top: 12px;
+      }
+    }
+    .statusSec {
+      padding: 7px 10px 7px 10px;
+      border: 1px solid #d6d6d6;
+      background: ${white};
+      &:focus, &:focus-visible {
+        outline: none;
       }
     }
   }
-  & .productDetailSec {
-    .sizeSec {
-      ul li {
-        margin: 0 20px 0 0;
-        cursor: pointer;
-        p:hover, p.size {
-          border: 1px solid ${pink} !important;
-        }
-        p.size {
-          color: ${pink}
-        }
-      }
-    }
-    .quantSec {
-      span {
-        cursor: pointer;
-      }
-    }
-    .pdtImageSec {
-      &, .iiz .iiz__img {
-        width: 100%;
-        height: 500px;
-        border-radius: 5px;
-        object-fit: cover;
-        @media (max-width: 767px){
-          height: auto;
-        }
-      }
-    }
+  & banner-content.empty .pagination {
+      display: none;
   }
-`;
-
-export const SuccessErrorSec = styled.div`
-  margin: 5px 0;
-  padding: 10px 0;
-  font-size: .9em;
-  color: ${lightGreen};
-  animation-duration: 1s;
-  animation-delay: 0.2s;
-  position: fixed;
-  width: 20%;
-  z-index: 1;
-  left: 10%;
-  top: 15%;
-  text-align: center;
 `;
 
 export const ProdCategrySec = styled.div`
@@ -850,7 +814,7 @@ export const ProdCategrySec = styled.div`
     }
     & .inputField {
         position: relative;
-        input, textarea {
+        input, textarea, select {
           border: 1px solid #d6d6d6;
           padding: 5px 10px;
           background-color: #ffffff;
@@ -861,7 +825,7 @@ export const ProdCategrySec = styled.div`
           }
         }
         select {
-          padding: 5px 10px !important;
+          padding: 10px !important;
         }
         .form-check {
           position: relative;
@@ -889,6 +853,26 @@ export const ProdCategrySec = styled.div`
           top: 50%;
           cursor: pointer;
         }
+        .multipleSelect {
+          color: ${black};
+          &:hover {
+            outline: none;
+          }
+          .MuiSelect-select {
+            padding: 10px;
+          }
+        }
       }
   }
+`;
+
+export const ModalBox = styled.div`
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 400px;
+  background: ${white};
+  box-shadow: 1px 1px 1px 1px rgba(0,0,0,0.3);
+  padding: 20px;
 `;

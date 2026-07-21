@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import ReactPaginate from 'react-paginate';
 import ItemsList from "../AllProducts/itemsList";
 
 
 // Main pagination component
-function PaginatedItems({ itemsPerPage, data, type, column }: any) {
+function PaginatedItems({ itemsPerPage, data, type, column, getEditAndDeleteData }: any) {
   // An example array of 150 items (replace with your actual data)
   const items: any = data
 
@@ -15,20 +15,26 @@ function PaginatedItems({ itemsPerPage, data, type, column }: any) {
   useEffect(() => {
     // Calculate the slice of items to display for the current page
     const endOffset = itemOffset + itemsPerPage;
-    setCurrentItems(items.slice(itemOffset, endOffset));
+    setCurrentItems(items?.slice(itemOffset, endOffset));
     // Calculate the total number of pages
-    setPageCount(Math.ceil(items.length / itemsPerPage));
+    setPageCount(Math.ceil(items?.length / itemsPerPage));
   }, [itemOffset, itemsPerPage, items]);
 
   // Invoke when the user clicks to request another page
   const handlePageClick = (event: any) => {
-    const newOffset = (event.selected * itemsPerPage) % items.length;
+    const newOffset = (event.selected * itemsPerPage) % items?.length;
     setItemOffset(newOffset);
   };
 
+  const getEditAndDeleteDataList = (id: any) => {
+    getEditAndDeleteData(id)
+    // console.log(id);
+    
+  }
+
   return (
     <>
-      <ItemsList currentItems={currentItems} type={type} column={column} />
+      <ItemsList currentItems={currentItems} type={type} column={column} getEditAndDeleteData={getEditAndDeleteDataList} />
       <div className='w-100 mt-5'>
         <ReactPaginate
             nextLabel=">"

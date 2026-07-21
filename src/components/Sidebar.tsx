@@ -1,4 +1,3 @@
-import React from "react";
 import { NavLink } from "react-router-dom";
 
 const Sidebar = () => {
@@ -20,28 +19,12 @@ const Sidebar = () => {
           🛍 Orders
         </NavLink>
 
-        <div className="sidebar-title">
-          PRODUCTS
-        </div>
-
         <NavLink to="/admin/products">
           All Products
         </NavLink>
 
-        <NavLink to="/admin/products/create">
-          Create Product
-        </NavLink>
-
-        <div className="sidebar-title">
-          CATEGORIES
-        </div>
-
         <NavLink to="/admin/categories">
           All Categories
-        </NavLink>
-        
-        <NavLink to="/admin/categories/create">
-          Create Category
         </NavLink>
         
         <NavLink to="/admin/customers">

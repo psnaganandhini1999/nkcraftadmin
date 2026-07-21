@@ -22,6 +22,7 @@ import CreateCategory from '../pages/AllCategories/createCategory';
 import CreateProduct from '../pages/AllProducts/createProduct';
 import Home from '../pages/HomePage/home';
 import AdminLayout from '../components/AdminLayout';
+import AllUsers from '../pages/AllUsers/allUser';
 // const Home = lazy(() => import('../pages/HomePage/home'));
 
 const RouterFile: React.FC = () => {
@@ -37,9 +38,12 @@ const RouterFile: React.FC = () => {
               <Route path="/" element={<Home />} />
               <Route path="/admin/dashboard" element={<Home />} />
               <Route path="/admin/products/create" element={<CreateProduct />} />
+              <Route path="/admin/products/edit/:id" element={<CreateProduct />} />
               <Route path="/admin/products" element={<AllProducts />} />
               <Route path="/admin/categories/create" element={<CreateCategory />} />
+              <Route path="/admin/categories/edit/:id" element={<CreateCategory />} />
               <Route path="/admin/categories" element={<AllCategories />} />
+              <Route path="/admin/customers" element={<AllUsers />} />
               <Route path="/admin/login" element={<Login />} />
               <Route path="/admin/signup" element={<Signup />} />
               <Route path="/admin/forgot-password" element={<ForgotPassword />} />

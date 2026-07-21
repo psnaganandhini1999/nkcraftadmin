@@ -18,10 +18,19 @@ export const API = {
     PAYMENT_CREATE_ORDER: "payment/create-order",
     PAYMENT_VERIFY: "payment/verify",
     CREATE_CATEGORY: "category/create",
-    GET_ALL_CATEGORY: "/get-all-category",
-    GET_CATEGORY_BY_ID: "/get-category-by-id/",
-    UPDATE_CATEGORY_BY_ID: "/update-category-by-id/",
-    DELETE_CATEGORY_BY_ID: "/delete-category-by-id/",
+    GET_ALL_CATEGORY: "category/all",
+    GET_CATEGORY_BY_ID: "category",
+    UPDATE_CATEGORY_BY_ID: "category/update",
+    DELETE_CATEGORY_BY_ID: "category/delete",
+    CREATE_PRODUCT: "product/create",
+    GET_ALL_PRODUCT: "product/all",
+    GET_PRODUCT_BY_ID: "product",
+    UPDATE_PRODUCT_BY_ID: "product/update",
+    DELETE_PRODUCT_BY_ID: "product/delete",
+    GET_ALL_CUSTOMER: "user/all",
+    GET_CUSTOMER_BY_ID: "user",
+    UPDATE_CUSTOMER_BY_ID: "user/update",
+
 }
 
 export const ADMIN_API = {
