@@ -207,6 +207,55 @@ const ItemsList = ({ currentItems, type, getEditAndDeleteData }: any) => {
               </table>
             )
         )}
+        {type === "order" && (
+            loading ? (
+              <p>Loading orders...</p>
+            ) : (
+              <table className="table responsive w-100">
+                <thead>
+                  <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Date</th>
+                    <th>Amount</th>
+                    <th>Payment</th>
+                    <th className="text-center">Status</th>
+                    <th className="text-center">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {getData.length === 0 ? (
+                    <tr>
+                      <td colSpan={8}>
+                        No products found
+                      </td>
+                    </tr>
+                  ) : (
+                    getData && getData.map((item: any, i: any) => {
+                    return <tr key={i} className="">
+                        <td>{item._id}</td>
+                        <td><H3 smFt className="">{item.fullName}</H3></td>
+                        <td><P smFt className="">{item.createdAt}</P></td>
+                        <td><P smFt className="">{item.amount}</P></td>
+                        <td><P smFt className="text-capitalize">{item.payment}</P></td>
+                        <td className="text-center"><P smFt className={`${item.status === "inprogress" ? "active" : "inactive"}`}>
+                          {item.status === "inprogress" ? "Accepted" : ""}
+                        </P></td>
+                        <td className="text-center">
+                            <ButtonSec className="button button-primary me-2" onClick={() => handleClick(item, "view")}>
+                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#b2666c" className="bi bi-eye-fill mb-1" viewBox="0 0 16 16">
+                                <path d="M10.5 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0"/>
+                                <path d="M0 8s3-5.5 8-5.5S16 8 16 8s-3 5.5-8 5.5S0 8 0 8m8 3.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7"/>
+                              </svg>
+                            </ButtonSec>
+                        </td>
+                      </tr>
+                    })
+                  )}
+                </tbody>
+              </table>
+            )
+        )}
       </div>
       {isDeleteConfirmPopup && (
         <Modal
@@ -234,7 +283,22 @@ const ItemsList = ({ currentItems, type, getEditAndDeleteData }: any) => {
               </div>
               <ButtonSec className="button button-outline-dark rounded py-1 mt-3 px-3" onClick={() => setIsDeleteConfirmPopup(false)}>Close</ButtonSec>
             </ModalBox>
-          ) : (
+          ) : type === "order" ? (
+            <ModalBox className="">
+              <Typography id="modal-modal-title" variant="h6" component="h2">
+                User Details
+              </Typography>
+              <div className="d-flex align-items-center">
+                  <H3 smFt>User Name :</H3>
+                  <P smFt className="ms-2 mb-0">{userData?.fullName}</P>
+              </div>
+               <div className="d-flex align-items-center">
+                  <H3 smFt>User Email :</H3>
+                  <P smFt className="ms-2 mb-0">{userData?.email}</P>
+              </div>
+              <ButtonSec className="button button-outline-dark rounded py-1 mt-3 px-3" onClick={() => setIsDeleteConfirmPopup(false)}>Close</ButtonSec>
+            </ModalBox>
+          ) :(
             <ModalBox className="text-center">
               <Typography id="modal-modal-title" variant="h6" component="h2">
                 Are you sure confirm to delete category?

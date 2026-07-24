@@ -50,7 +50,7 @@ function Filter({ getCategoriesList, type }: any) {
         <AllCateProductsSec className="filterSec"> 
             <div className="d-flex align-items-center justify-content-between">
                 <div className="searchSec">
-                    <input type="text" placeholder={`${type === "product" ? "Search Products..." : type === "customer" ? "Search Customers..." : "Search Categories..."}`} value={searchData} onChange={(e) => onChange(e, "search")}  className="w-100"/>
+                    <input type="text" placeholder={`${type === "product" ? "Search Products..." : type === "customer" ? "Search Customers..." : type === "order" ? "Search Orders..." : "Search Categories..."}`} value={searchData} onChange={(e) => onChange(e, "search")}  className="w-100"/>
                     <Img src={search} alt="search" />
                 </div>
                 {type === "product" && (
@@ -61,11 +61,13 @@ function Filter({ getCategoriesList, type }: any) {
                         })}
                     </select>
                 )}
-                <select name="status" value={statusData} onChange={(e) => onChange(e, "status")} className="w-25 statusSec">
-                    <option value="">All Status</option>
-                    <option value={"Active"}>Active</option>
-                    <option value="Inactive">Inactive</option>
-                </select>
+                {type !== "order" && (
+                    <select name="status" value={statusData} onChange={(e) => onChange(e, "status")} className="w-25 statusSec">
+                        <option value="">All Status</option>
+                        <option value={"Active"}>Active</option>
+                        <option value="Inactive">Inactive</option>
+                    </select>
+                )}
             </div>
         </AllCateProductsSec>
     );

@@ -1,5 +1,5 @@
 import { Grid } from "@mui/material";
-import { BannerSection, ButtonSec, Error, H1, Img, P, SuccessErrorSec } from "../../assets/css/styledcomponents";
+import { BannerSection, ButtonSec, Error, H1, Img, P } from "../../assets/css/styledcomponents";
 import bgimg from "../../assets/images/bgimg.png";
 import heart from "../../assets/images/icons/heart.png";
 import { useState } from "react";
@@ -68,7 +68,7 @@ function Login() {
                     localStorage.setItem('user', JSON.stringify(data?.user));
                     setTimeout(() => {
                         setSuccessMsgCtn("");
-                        navigate("/");
+                        navigate("/admin/dashboard");
                     }, 1500);
                 }
             } catch (err: any) {

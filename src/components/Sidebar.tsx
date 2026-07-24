@@ -1,6 +1,14 @@
 import { NavLink } from "react-router-dom";
+import { H3, P } from "../assets/css/styledcomponents";
 
 const Sidebar = () => {
+
+  const clearLocalStorage = () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    window.location.reload();
+  }
+
   return (
     <aside className="admin-sidebar">
 
@@ -46,6 +54,10 @@ const Sidebar = () => {
         <NavLink to="/admin/settings">
           ⚙ Settings
         </NavLink>
+
+        <P smFt onClick={() => clearLocalStorage()}>
+          Logout
+        </P>
 
       </nav>
 

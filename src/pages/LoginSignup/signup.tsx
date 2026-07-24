@@ -1,5 +1,5 @@
 import { Grid } from "@mui/material";
-import { BannerSection, ButtonSec, Error, H1, Img, P, SuccessErrorSec } from "../../assets/css/styledcomponents";
+import { BannerSection, ButtonSec, Error, H1, Img, P } from "../../assets/css/styledcomponents";
 import bgimg from "../../assets/images/bgimg.png";
 import heart from "../../assets/images/icons/heart.png";
 import { useState } from "react";
@@ -94,7 +94,7 @@ function Signup() {
     return (
         <div>
             <BannerSection>
-                <div className="bannerImg">
+                <div className="bannerImg py-5">
                     <Img src={bgimg} alt="bannerImg" className="bgimg h-75"/>
                     <div className="box p-2 p-md-4">
                         <div className="text-center">

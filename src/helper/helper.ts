@@ -30,7 +30,7 @@ export const API = {
     GET_ALL_CUSTOMER: "user/all",
     GET_CUSTOMER_BY_ID: "user",
     UPDATE_CUSTOMER_BY_ID: "user/update",
-
+    GET_ALL_ORDER: "order/all",
 }
 
 export const ADMIN_API = {

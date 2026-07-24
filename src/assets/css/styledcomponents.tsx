@@ -267,10 +267,10 @@ export const BannerSection = styled.div<BannerSectionInter>`
       box-shadow: 0 1rem 3rem #a0a0a02b;
       position: absolute;
       top: 50px;
-      left: 100px;
+      left: 80px;
       border-radius: 10px;
       color: ${black};
-      width: 40%;
+      width: 70%;
       .detailsSec {
         // border: 1px solid #dcadad;
         border-radius: 10px;
