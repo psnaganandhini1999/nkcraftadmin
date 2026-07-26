@@ -69,14 +69,14 @@ const ItemsList = ({ currentItems, type, getEditAndDeleteData }: any) => {
                   {getData.length === 0 ? (
                     <tr>
                       <td colSpan={8}>
-                        No products found
+                        No Categories found
                       </td>
                     </tr>
                   ) : (
                     getData && getData.map((item: any, i: any) => {
                     return <tr key={i} className="">
                         <td>{i + 1}</td>
-                        <td><Img src={catImg} alt={item.catName} className="sizeh20px" /></td>
+                        <td><Img src={!item.catImg.includes("blob") ? item.catImg : catImg} alt={item.catName} className="size80px" /></td>
                         <td><H3 smFt className="">{item.catName}</H3></td>
                         <td><P smFt className="">{item.catName}</P></td>
                         <td className="text-center"><P smFt className={`${item.catStatus === "Active" ? "active" : "inactive"}`}>{item.catStatus}</P></td>
@@ -129,11 +129,11 @@ const ItemsList = ({ currentItems, type, getEditAndDeleteData }: any) => {
                   getData && getData.map((item: any, i: any) => {
                   return <tr key={i} className="">
                       <td>{i + 1}</td>
-                      <td><Img src={catImg} alt={item.pdtName} className="sizeh20px" /></td>
+                        <td><Img src={!item.pdtImages[0].includes("blob") ? item.pdtImages[0] : catImg} alt={item.pdtName} className="size80px" /></td>
                       <td><H3 smFt className="">{item.pdtName}</H3></td>
                       <td><P smFt className="">{item.category}</P></td>
-                      <td><P smFt className="">{item.pdtPrice}</P></td>
-                      <td><P smFt className="">{item.pdtStock}</P></td>
+                      <td><P smFt className="">{item?.metaData[0]?.price}</P></td>
+                      <td><P smFt className="">{item?.metaData[0]?.stock}</P></td>
                       <td className="text-center"><P smFt className={`${item.pdtStatus === "Active" ? "active" : "inactive"}`}>{item.pdtStatus}</P></td>
                       <td className="text-center">
                           <ButtonSec className="button button-primary me-2" onClick={() => handleClick(item._id, "edit")}>

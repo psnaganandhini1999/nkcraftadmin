@@ -271,6 +271,25 @@ export const BannerSection = styled.div<BannerSectionInter>`
       border-radius: 10px;
       color: ${black};
       width: 70%;
+      & .inputField {
+        position: relative;
+        input, textarea {
+          border: 1px solid #d7d7d7;
+          padding: 5px 10px;
+          &:focus-visible {
+            outline: none !important;
+          }
+        }
+        label {
+          font-weight: 500;
+        }
+        .eyeIcon {
+          position: absolute;
+          right: 10px;
+          top: 61%;
+          cursor: pointer;
+        }
+      }
       .detailsSec {
         // border: 1px solid #dcadad;
         border-radius: 10px;
@@ -432,6 +451,9 @@ export const ButtonSec = styled.button`
       background: ${white};
       border: 1px solid ${brown};
       color: ${brown}
+    }
+    & .loader img {
+        height: 40px;
     }
   }
 `;
@@ -860,6 +882,22 @@ export const ProdCategrySec = styled.div`
           }
           .MuiSelect-select {
             padding: 10px;
+          }
+        }
+        .close {
+          position: absolute;
+          right: -7px;
+          top: -7px;
+          width: 20px;
+          height: 20px;
+          cursor: pointer;
+        }
+        & .metadata-section {
+          & input {
+            width: 100%
+          }
+          table tr td {
+            border: 1px solid #d6d6d6;
           }
         }
       }

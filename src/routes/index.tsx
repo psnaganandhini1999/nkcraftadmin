@@ -17,7 +17,6 @@ import AllProducts from '../pages/AllProducts/allProducts';
 import AllCategories from '../pages/AllCategories/allCategory';
 import ForgotPassword from '../pages/LoginSignup/forgotpassword';
 import Login from '../pages/LoginSignup/login';
-import Signup from '../pages/LoginSignup/signup';
 import CreateCategory from '../pages/AllCategories/createCategory';
 import CreateProduct from '../pages/AllProducts/createProduct';
 import Home from '../pages/HomePage/home';
@@ -36,7 +35,7 @@ const RouterFile: React.FC = () => {
       <Router>
         <AdminLayout>
           <Routes>
-              <Route path="/admin" element={<Login />} />
+              <Route path="/" element={<Login />} />
               <Route path="/admin/dashboard" element={<Home />} />
               <Route path="/admin/products/create" element={<CreateProduct />} />
               <Route path="/admin/products/edit/:id" element={<CreateProduct />} />
@@ -45,8 +44,7 @@ const RouterFile: React.FC = () => {
               <Route path="/admin/categories/edit/:id" element={<CreateCategory />} />
               <Route path="/admin/categories" element={<AllCategories />} />
               <Route path="/admin/customers" element={<AllUsers />} />
-              <Route path="/admin/login" element={<Login />} />
-              <Route path="/admin/signup" element={<Signup />} />
+              <Route path="/admin" element={<Login />} />
               <Route path="/admin/forgot-password" element={<ForgotPassword />} />
               <Route path="/admin/orders" element={<AllOrders />} />
           </Routes>

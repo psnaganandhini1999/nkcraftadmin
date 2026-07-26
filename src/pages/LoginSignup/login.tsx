@@ -5,7 +5,9 @@ import heart from "../../assets/images/icons/heart.png";
 import { useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
-import { API, DOMAIN } from "../../helper/helper";
+import { ADMIN_API, DOMAIN } from "../../helper/helper";
+import { showError, showSuccess } from "../../utils/toast";
+import loader from "../../assets/images/Loading_icon.gif";
 
 const initialContactData = {
     email: "",
@@ -22,8 +24,6 @@ function Login() {
     const [errorData, setErrorData ]: any = useState<errorIntitalData>({}); 
     const [formLoading, setFormLoading] = useState(false);
     const [isPasswordVisible, setIsPasswordVisible] = useState(false);
-    const [successMsgCtn, setSuccessMsgCtn] = useState("");
-    const [error, setError] = useState("");
     const navigate = useNavigate();
 
     const onChange = (e: any) => {
@@ -56,26 +56,23 @@ function Login() {
                 email: formData.email,
                 password: formData.password,
             }
-            // console.log(form_data, "login");
+            // console.log(formLoading, "login");
             try {
-                const { data } = await axios.post(DOMAIN + API.LOGIN, form_data);
-                if (data) {
-                    setFormLoading(false)
-                    setFormData(initialContactData)
+                const { data } = await axios.post(DOMAIN + ADMIN_API.CREATE_ADMIN, form_data);
+                if (data?.success) {
+                    setFormData(initialContactData);
                     console.log(data);
-                    setSuccessMsgCtn(data?.message);
+                    showSuccess(data?.message);
                     localStorage.setItem('token', data.token);
                     localStorage.setItem('user', JSON.stringify(data?.user));
                     setTimeout(() => {
-                        setSuccessMsgCtn("");
+                        setFormLoading(false);
                         navigate("/admin/dashboard");
-                    }, 1500);
+                    }, 500);
                 }
             } catch (err: any) {
                 // console.error("Error in sending message:", err);
-                setError(err.response?.data?.message || 'Registration failed');
-            } finally {
-                setFormLoading(false);
+                showError(err.response?.data?.message || 'Registration failed');
             }
         }
     }
@@ -92,16 +89,6 @@ function Login() {
                             <P bigFt className="px-1 px-md-5 mx-1 mx-md-5">Login to continue shopping</P>
                         </div>
                         <div className="detailsSec p-4">
-                            {successMsgCtn !== "" && (
-                                <Error type1 className="mt-0 pt-0 fw-bold">
-                                    {successMsgCtn && successMsgCtn} 
-                                </Error>
-                            )}
-                            {error !== "" && (
-                                <Error className="mt-0 pt-0 fw-bold">
-                                    {error && error}
-                                </Error>
-                            )}
                             <Grid container spacing={2} className="">
                                 <Grid size={{ xs: 12, sm: 12, md: 12 }} className="">
                                     <div className="inputField">
@@ -123,20 +110,33 @@ function Login() {
                                                     </span>
                                                 </P>
                                             </div>
-                                            <input type="text" placeholder="Enter your password" name="password" value={formData.password} onChange={onChange} id="password" className="w-100" />
+                                            <input type={`${isPasswordVisible ? "text" : "password"}`} placeholder="Enter your password" name="password" value={formData.password} onChange={onChange} id="password" className="w-100" />
+                                            <div className="eyeIcon">
+                                                {!isPasswordVisible ? (
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-eye-fill" viewBox="0 0 16 16" onClick={() => setIsPasswordVisible(!isPasswordVisible)}>
+                                                    <path d="M10.5 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0"/>
+                                                    <path d="M0 8s3-5.5 8-5.5S16 8 16 8s-3 5.5-8 5.5S0 8 0 8m8 3.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7"/>
+                                                    </svg>
+                                                ) : (
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-eye-slash-fill" viewBox="0 0 16 16" onClick={() => setIsPasswordVisible(!isPasswordVisible)}>
+                                                    <path d="m10.79 12.912-1.614-1.615a3.5 3.5 0 0 1-4.474-4.474l-2.06-2.06C.938 6.278 0 8 0 8s3 5.5 8 5.5a7 7 0 0 0 2.79-.588M5.21 3.088A7 7 0 0 1 8 2.5c5 0 8 5.5 8 5.5s-.939 1.721-2.641 3.238l-2.062-2.062a3.5 3.5 0 0 0-4.474-4.474z"/>
+                                                    <path d="M5.525 7.646a2.5 2.5 0 0 0 2.829 2.829zm4.95.708-2.829-2.83a2.5 2.5 0 0 1 2.829 2.829zm3.171 6-12-12 .708-.708 12 12z"/>
+                                                    </svg>
+                                                )}
+                                            </div>
                                         </div>
                                         <Error className={`${errorData.password ? 'mt-1 py-0' : 'm-0 p-0'}`}>{errorData.password}</Error>
                                     </div>
                                 </Grid>
                                 <Grid size={{ xs: 12, sm: 12, md: 12 }} className="">
-                                    <ButtonSec className="button button-primary w-100" onClick={onSubmit} type='submit'>{formLoading ? "LOADING..." : "LOGIN"}</ButtonSec>
+                                    <ButtonSec className="button button-primary w-100" onClick={onSubmit} type='submit'>
+                                        {formLoading ? 
+                                            <div className='loader'>
+                                                <img src={loader} className='m-auto' />
+                                            </div>
+                                         : "Login"}
+                                    </ButtonSec>
                                 </Grid>
-                                <P smFt className="text-center d-block w-100">
-                                    Don't have an account?{' '}
-                                    <span className="clrBrn" onClick={() => navigate("/signup")}>
-                                        Register now
-                                    </span>
-                                </P>
                             </Grid>
                         </div>
                     </div>

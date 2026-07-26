@@ -1,22 +1,20 @@
-import { FormControl, Grid, MenuItem, OutlinedInput, Select, SelectChangeEvent, useTheme } from "@mui/material";
-import { ButtonSec, Error, H3, P, ProdCategrySec } from "../../assets/css/styledcomponents";
-import React, { useEffect, useState } from "react";
+import { FormControl, Grid, MenuItem, OutlinedInput, Select } from "@mui/material";
+import { ButtonSec, Error, H3, Img, P, ProdCategrySec } from "../../assets/css/styledcomponents";
+import { useEffect, useState } from "react";
 import axios from "axios";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { API, DOMAIN } from "../../helper/helper";
 import { getAllCategories } from "../AllCategories/getCategoriesData";
+import { uploadToCloudinary } from "../../helper/uploadHelper";
+import HighlightOffIcon from '@mui/icons-material/HighlightOff';
+import { showError, showSuccess } from "../../utils/toast";
 
 const initialContactData = {
     pdtName: "",
     pdtDes: "",
-    pdtPrice: "",
-    pdtSku: "",
     pdtImages: "",
     category: "",
-    pdtDiscount: "",
-    pdtStock: "",
     pdtColors: "",
-    pdtSizes: "",
     pdtTags: "",
     pdtStatus: ""
 }
@@ -24,14 +22,11 @@ const initialContactData = {
 type errorIntitalData = {
     pdtName?: string,
     pdtDes?: string,
-    pdtPrice?: string,
-    pdtSku?: string,
+    metaData?: string,
     pdtImages?: string,
     category?: string,
     pdtDiscount?: string,
-    pdtStock?: string,
     pdtColors?: string,
-    pdtSizes?: string,
     pdtTags?: string,
     pdtStatus?: string
 }
@@ -56,14 +51,13 @@ const tags = [ 'bangles', 'silk thread bangle', 'silk thread', 'raindrops', 'hai
 ];
 
 function CreateProduct() {
-    const [formData, setFormData ]: any = useState(initialContactData); 
-    const [errorData, setErrorData ]: any = useState<errorIntitalData>({}); 
-    const [formLoading, setFormLoading] = useState(false);
-    const [successMsgCtn, setSuccessMsgCtn] = useState("");
-    const [error, setError] = useState("");
+    const [ formData, setFormData ]: any = useState(initialContactData); 
+    const [ metaData, setMetaData ]: any = useState([]);
+    const [ errorData, setErrorData ]: any = useState<errorIntitalData>({}); 
+    const [ formLoading, setFormLoading ] = useState(false);
     const [ categoryList, setCategoryList ]: any = useState([]);
-    const [ productSizes, setProductSizes ]: any = useState([]);
     const [ productTags, setProductTags ]: any = useState([]);
+    const [ previewImages, setPreviewImages ] = useState([]);
     const navigate = useNavigate();
     const paramsData: any = useParams();
     const [ id ]: any = useState(paramsData?.id || "")
@@ -86,10 +80,11 @@ function CreateProduct() {
                 'Authorization': `Bearer ${localStorage.getItem('token')}`
             }
         });
-        // console.log(data?.data?.pdtSizes);
+        // console.log(data?.data);
         if (data?.success) {
             setFormData(data?.data);
-            setProductSizes(data?.data?.pdtSizes);
+            setPreviewImages(data?.data?.pdtImages);
+            setMetaData(data?.data?.metaData);
             setProductTags(data?.data?.pdtTags);
         }
     }
@@ -112,34 +107,45 @@ function CreateProduct() {
 
     const onImgnChange = (e: any) => {
         const { name } = e.target
-        const file = e.target.files[0];
-        if (file) {
-            const imageUrl = URL.createObjectURL(file);
-            setFormData({ ...formData, pdtImages: imageUrl });
+        const files = Array.from(e.target.files);
+        if (files) {
+            setFormData({ ...formData, pdtImages: [...files] });
             setErrorData({...errorData, [name]: ""})
+            let imageUrls: any = [];
+            if (files.map((file: any) => {
+                const url = URL.createObjectURL(file);
+                imageUrls.push(url);
+            }))
+            // console.log(imageUrls);
+            setPreviewImages(imageUrls);
         }
+        e.target.value = null;
     }
 
     const validation = () => {
         let formErrors: errorIntitalData = {};
+        const isMetaDataValid =
+            metaData.length > 0 &&
+            metaData.every(
+                (item: any) =>
+                item.size &&
+                Number(item.price) > 0 &&
+                Number(item.stock) >= 0 &&
+                item.price !== "" &&
+                item.stock !== ""
+            );
         if (!formData.pdtName) {  
             formErrors.pdtName = "Product Name is Required"
         } else if (!formData.category) {  
             formErrors.category = "Category is Required"
-        } else if (!formData.pdtPrice) {
-            formErrors.pdtPrice = "Product Price is Required"
-        } else if (!formData.pdtSku) {
-            formErrors.pdtSku = "Product SKU is Required"
         } else if (!formData.pdtDes) {  
             formErrors.pdtDes = "Product Description is Required"
-        } else if (!formData.pdtImages) {
+        } else if (!metaData || metaData.length === 0) {
+            formErrors.metaData = "Please select at least one size";
+        } else if (!isMetaDataValid) {
+            formErrors.metaData = "Please enter valid price and stock for all selected sizes"
+        } else if (formData.pdtImages?.length === 0) {
             formErrors.pdtImages = "Product Images is Required"
-        } else if (!formData.pdtPrice) {
-            formErrors.pdtPrice = "Product Price is Required"
-        } else if (!formData.pdtStock) {  
-            formErrors.pdtStock = "Product Stock is Required"
-        } else if (productSizes?.length === 0) {  
-            formErrors.pdtSizes = "Product Sizes is Required"
         } else if (!formData.pdtColors) {
             formErrors.pdtColors = "Product Colors is Required"
         } else if (productTags?.length === 0) {  
@@ -153,23 +159,31 @@ function CreateProduct() {
     const onSubmit = async () => {
         const validationErrors = validation();
         setErrorData(validationErrors);
-        // console.log(formData, "login");
+        // console.log(formData, "login", metaData, validationErrors);
         if (Object.keys(validationErrors).length === 0) {
             setFormLoading(true);
-            // const cateData = categoryList?.filter((it: any) => it._id === formData?.category);
-            // console.log(cateData);
-            
+            const token = localStorage.getItem('token');
+            let uploadedUrls = [];
+             // Upload files if any
+            if (formData.pdtImages.length > 0) {
+                for (const file of formData.pdtImages) {
+                    const filterData = previewImages?.filter((it: any) => it.includes("blob"));
+                    // console.log(formData.pdtImages, "login", filterData);
+                    if (filterData?.length > 0) {
+                        const url = await uploadToCloudinary(file, token);
+                        uploadedUrls.push(url);
+                    } else {
+                        uploadedUrls = formData?.pdtImages
+                    }
+                }
+            }
             const form_data: any = {
                 pdtName: formData?.pdtName,
                 category: formData?.category,
                 pdtDes: formData?.pdtDes,
-                pdtImages: formData?.pdtImages,
-                pdtPrice: formData?.pdtPrice,
-                pdtSku: formData?.pdtSku,
-                // pdtDiscount: formData?.pdtDiscount,
-                pdtStock: formData?.pdtStock,
+                pdtImages: uploadedUrls,
+                metaData,
                 pdtColors: formData?.pdtColors,
-                pdtSizes: productSizes,
                 pdtTags: productTags,
                 pdtStatus: formData?.pdtStatus
             }
@@ -183,14 +197,14 @@ function CreateProduct() {
                         }
                     });
                      if (data?.success) {
-                         setFormLoading(false)
-                        setFormData(initialContactData)
-                        // console.log(data);
-                        setSuccessMsgCtn(data?.message);
                         setTimeout(() => {
-                            setSuccessMsgCtn("");
+                            setFormLoading(false);
+                        }, 500);
+                        setTimeout(() => {
+                            setFormData(initialContactData);
                             navigate("/admin/products");
-                        }, 1500);
+                            showSuccess(data?.message);
+                        }, 1000);
                     }
                 } else {
                     const { data } = await axios.post(DOMAIN + API.CREATE_PRODUCT, form_data, {
@@ -200,20 +214,19 @@ function CreateProduct() {
                         }
                     });
                     if (data?.success) {
-                        setFormLoading(false)
-                        setFormData(initialContactData)
-                        // console.log(data);
-                        setSuccessMsgCtn(data?.message);
                         setTimeout(() => {
-                            setSuccessMsgCtn("");
+                            setFormLoading(false);
+                        }, 500);
+                        setTimeout(() => {
+                            setFormData(initialContactData);
                             navigate("/admin/products");
-                        }, 1500);
+                            showSuccess(data?.message);
+                        }, 1000);
                     }
                 }
             } catch (err: any) {
                 // console.error("Error in sending message:", err);
-                setError(err.response?.data?.message || 'Registration failed');
-            } finally {
+                showError(err.response?.data?.message || 'Registration failed');
                 setFormLoading(false);
             }
         }
@@ -223,15 +236,51 @@ function CreateProduct() {
         const { value } = e.target;
         // console.log(value);
         if (type === "size") {
-            setProductSizes(
-            // On autofill we get a stringified value.
-            typeof value === 'string' ? value.split(',') : value,
-            );
+            const selectedSizes = e.target.value;
+            setMetaData((prev: any) => {
+                return selectedSizes.map((size: any) => {
+                    const existingSize = prev.find(
+                        (item: any) => item.size === size
+                    );
+                    return (
+                        existingSize || {
+                            size,
+                            price: "",
+                            stock: "",
+                        }
+                    );
+                });
+            });
         } else if (type === "tag") {
             setProductTags(typeof value === 'string' ? value.split(',') : value,)
         }
     };
 
+    const removeImage = (index: any) => {
+        setPreviewImages((prevImages) =>
+            prevImages.filter((_, i) => i !== index)
+        );
+        // console.log(index, previewImages);    
+    }
+
+    const updateMetaData = ( index: any, field: any, value: any ): any => {
+        setMetaData((prev: any) =>
+            prev.map((item: any, i: any) =>
+            i === index
+                ? {
+                    ...item,
+                    [field]: value,
+                }
+                : item
+            )
+        );
+    };
+
+    const removeSize = (index: any) => {
+        setMetaData((prev: any) =>
+            prev.filter((_: any, i: any) => i !== index)
+        );
+    };
 
     return (
         <ProdCategrySec>
@@ -249,16 +298,6 @@ function CreateProduct() {
                     </nav>
                 </div>
                 <div className="">
-                    {successMsgCtn !== "" && (
-                        <Error type1 className="mt-0 pt-0 fw-bold">
-                            {successMsgCtn && successMsgCtn} 
-                        </Error>
-                    )}
-                    {error !== "" && (
-                        <Error className="mt-0 pt-0 fw-bold">
-                            {error && error}
-                        </Error>
-                    )}
                     <Grid container spacing={2} className="">
                         <Grid size={{ xs: 12, sm: 12, md: 6 }} className="detailsSec p-4">
                             <div className="d-flex align-items-center justify-content-start mb-4">
@@ -299,30 +338,6 @@ function CreateProduct() {
                                     </div>
                                 </Grid>
                                 <Grid size={{ xs: 12, sm: 12, md: 12 }} className="">
-                                    <div className="inputField">
-                                        <div className="prodtFormLabel">
-                                            <label htmlFor="pdtPrice" className="form-label">Price <span style={{ color: "red" }}>*</span></label>
-                                            <input type="text" placeholder="Enter Price" name="pdtPrice" value={formData.pdtPrice} onChange={onChange} className="w-100" />
-                                        </div>
-                                        <Error className={`${errorData.pdtPrice ? 'mt-1 py-0' : 'm-0 p-0'}`}>{errorData.pdtPrice}</Error>
-                                        <P smFt1 className="text-muted mt-0 mb-0">
-                                            e.g. 299
-                                        </P>
-                                    </div>
-                                </Grid>
-                                <Grid size={{ xs: 12, sm: 12, md: 12 }} className="">
-                                    <div className="inputField">
-                                        <div className="prodtFormLabel">
-                                            <label htmlFor="pdtSku" className="form-label">SKU (Stock Keeping Unit)</label>
-                                            <input type="text" placeholder="Enter SKU (optional)" name="pdtSku" value={formData.pdtSku} onChange={onChange} className="w-100" />
-                                        </div>
-                                        <Error className={`${errorData.pdtSku ? 'mt-1 py-0' : 'm-0 p-0'}`}>{errorData.pdtSku}</Error>
-                                        <P smFt1 className="text-muted mt-0 mb-0">
-                                            Unique product identifier
-                                        </P>
-                                    </div>
-                                </Grid>
-                                <Grid size={{ xs: 12, sm: 12, md: 12 }} className="">
                                     <div className="inputField h-auto">
                                         <div className="prodtFormLabel">
                                             <label htmlFor="pdtDes" className="form-label">Description</label>
@@ -332,6 +347,73 @@ function CreateProduct() {
                                         <P smFt1 className="text-muted mt-0 mb-0">
                                             Detailed description about the product
                                         </P>
+                                    </div>
+                                </Grid>
+
+                                <Grid size={{ xs: 12, sm: 12, md: 12 }} className="">
+                                    <div className="inputField">
+                                        <div className="prodtFormLabel">
+                                            <label htmlFor="pdtSizes" className="form-label">Size & Pricing <span style={{ color: "red" }}>*</span></label>
+                                            <FormControl sx={{ width: "100%", }}>
+                                                <Select
+                                                    multiple
+                                                    displayEmpty
+                                                    value={metaData.map(
+                                                        (item: any) => item.size
+                                                    )}
+                                                    onChange ={(e) => handleChange(e, "size")}
+                                                    input={<OutlinedInput />}
+                                                    className="multipleSelect w-100"
+                                                    renderValue={(selected) => {
+                                                        if (selected.length === 0) {
+                                                            return <>Enter Product Sizes</>;
+                                                        }
+
+                                                        return selected.join(', ');
+                                                    }}
+                                                    MenuProps={MenuProps}
+                                                    >
+                                                    {sizes.map((name) => (
+                                                        <MenuItem key={name} value={name}>
+                                                            {name}
+                                                        </MenuItem>
+                                                    ))}
+                                                </Select>
+                                            </FormControl>
+                                            <P smFt1 className="text-muted mt-0 mb-0">
+                                                e.g. 2.4, 2.6, 2.8
+                                            </P>
+                                            <div className="metadata-section">
+                                                <table className="table border responsive">
+                                                    <thead>
+                                                    {metaData.length > 0 && (
+                                                            <tr>
+                                                                <th>Size</th>
+                                                                <th>Price</th>
+                                                                <th>Stock</th>
+                                                                <th>Action</th>
+                                                            </tr>
+                                                    )}
+                                                    </thead>
+                                                    <tbody>
+                                                        {metaData.map((item: any, index: any) => (
+                                                            <tr className="" key={index}>
+                                                                <td><input type="text" step="0.1" placeholder="Size" value={item.size} onChange={(e) => updateMetaData( index, "size", e.target.value ) }
+                                                                /></td>
+                                                                <td><input type="number" step="0.1" placeholder="Price" value={item.price} onChange={(e) => updateMetaData( index, "price", e.target.value ) }
+                                                                /></td>
+                                                                <td><input type="number" step="0.1" placeholder="Stock" value={item.stock} onChange={(e) => updateMetaData( index, "stock", e.target.value ) }
+                                                                /></td>
+                                                                <td><button type="button" onClick={() => removeSize(index)}>
+                                                                    Remove
+                                                                </button></td>
+                                                            </tr>
+                                                        ))}
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                        <Error className={`${errorData.metaData ? 'py-0' : 'm-0 p-0'}`}>{errorData.metaData}</Error>
                                     </div>
                                 </Grid>
                             </Grid>
@@ -351,9 +433,15 @@ function CreateProduct() {
                                 <Grid size={{ xs: 12, sm: 12, md: 12 }} className="">
                                     <div className="inputField h-auto">
                                         <div className="prodtFormLabel">
-                                            <input type="file" name="pdtImages" accept="image/*" onChange={onImgnChange} className="w-100" />
+                                            <input type="file" multiple name="pdtImages" accept="image/*" onChange={onImgnChange} className="w-100" />
                                         </div>
                                         <Error className={`${errorData.pdtImages ? 'mt-1 py-0' : 'm-0 p-0'}`}>{errorData.pdtImages}</Error>
+                                        {previewImages?.map((img, i) => {
+                                            return <div key={i} className="mt-3 border rounded d-inline-block p-1 me-2 position-relative" onClick={() => removeImage(i)}>
+                                                <Img src={img} alt="image" className="size80px" />
+                                                <HighlightOffIcon className="close"/>
+                                            </div>
+                                        })}
                                     </div>
                                 </Grid>
                             </Grid>
@@ -368,56 +456,6 @@ function CreateProduct() {
                                     </div>
                                     <H3 smFt clrBrn className="">Product Details</H3>
                                 </div>
-                                <Grid size={{ xs: 12, sm: 12, md: 12 }} className="">
-                                    <div className="inputField">
-                                        <div className="prodtFormLabel">
-                                            <label htmlFor="pdtStock" className="form-label">Stock Quantity <span style={{ color: "red" }}>*</span></label>
-                                            <input type="text" placeholder="Enter Stock Quantity" name="pdtStock" value={formData.pdtStock} onChange={onChange} className="w-100" />
-                                        </div>
-                                        <Error className={`${errorData.pdtStock ? 'mt-1 py-0' : 'm-0 p-0'}`}>{errorData.pdtStock}</Error>
-                                        <P smFt1 className="text-muted mt-0 mb-0">
-                                            e.g. 50
-                                        </P>
-                                    </div>
-                                </Grid>
-                                <Grid size={{ xs: 12, sm: 12, md: 12 }} className="">
-                                    <div className="inputField">
-                                        <div className="prodtFormLabel">
-                                            <label htmlFor="pdtSizes" className="form-label">Sizes <span style={{ color: "red" }}>*</span></label>
-                                            <FormControl sx={{ width: "100%", }}>
-                                                <Select
-                                                    multiple
-                                                    displayEmpty
-                                                    value={ productSizes}
-                                                    onChange ={(e) => handleChange(e, "size")}
-                                                    input={<OutlinedInput />}
-                                                    className="multipleSelect w-100"
-                                                    renderValue={(selected) => {
-                                                        if (selected.length === 0) {
-                                                        return <>Enter Product Sizes</>;
-                                                        }
-
-                                                        return selected.join(', ');
-                                                    }}
-                                                    MenuProps={MenuProps}
-                                                    >
-                                                    {sizes.map((name) => (
-                                                        <MenuItem
-                                                        key={name}
-                                                        value={name}
-                                                        >
-                                                        {name}
-                                                        </MenuItem>
-                                                    ))}
-                                                </Select>
-                                            </FormControl>
-                                        </div>
-                                        <Error className={`${errorData.pdtSizes ? 'mt-1 py-0' : 'm-0 p-0'}`}>{errorData.pdtSizes}</Error>
-                                        <P smFt1 className="text-muted mt-0 mb-0">
-                                            e.g. 2.4, 2.6, 2.8
-                                        </P>
-                                    </div>
-                                </Grid>
                                 <Grid size={{ xs: 12, sm: 12, md: 12 }} className="">
                                     <div className="inputField">
                                         <div className="prodtFormLabel">

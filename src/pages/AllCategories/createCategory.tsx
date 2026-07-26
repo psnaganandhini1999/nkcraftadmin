@@ -1,9 +1,12 @@
 import { Grid } from "@mui/material";
-import { ButtonSec, Error, H3, P, ProdCategrySec } from "../../assets/css/styledcomponents";
-import { useEffect, useState } from "react";
+import { ButtonSec, Error, H3, Img, P, ProdCategrySec } from "../../assets/css/styledcomponents";
+import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { API, DOMAIN } from "../../helper/helper";
+import { uploadToCloudinary } from '../../helper/uploadHelper';
+import HighlightOffIcon from '@mui/icons-material/HighlightOff';
+import { showError, showSuccess } from "../../utils/toast";
 
 const initialContactData = {
     catName: "",
@@ -23,11 +26,12 @@ function CreateCategory() {
     const [formData, setFormData ]: any = useState(initialContactData); 
     const [errorData, setErrorData ]: any = useState<errorIntitalData>({}); 
     const [formLoading, setFormLoading] = useState(false);
-    const [successMsgCtn, setSuccessMsgCtn] = useState("");
-    const [error, setError] = useState("");
     const navigate = useNavigate();
     const params: any = useParams();
-    const [ id ]: any = useState(params?.id || "")
+    const [ id ]: any = useState(params?.id || "");
+    const [ previewImage, setPreviewImage ] = useState("");
+    const fileInputRef: any = useRef(null);
+
     // console.log(params?.id);
     
     useEffect(() => {
@@ -46,33 +50,7 @@ function CreateCategory() {
         // console.log(data);
         if (data?.success) {
             setFormData(data?.data);
-        }
-    }
- 
-    const updateData = async () => {
-        try {
-            const { data } = await axios.put(`${DOMAIN + API.UPDATE_CATEGORY_BY_ID + "/" + id}`, formData, {
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${localStorage.getItem('token')}`
-                }
-            });
-            // console.log(data);
-            if (data?.success) {
-                setFormData(initialContactData)
-                console.log(data);
-                setSuccessMsgCtn(data?.message);
-                setTimeout(() => {
-                    setFormLoading(false)
-                    setSuccessMsgCtn("");
-                    navigate("/admin/categories");
-                }, 1500);
-            }
-        } catch (err: any) {
-            // console.error("Error in sending message:", err);
-            setError(err.response?.data?.message || 'Registration failed');
-        } finally {
-            setFormLoading(false);
+            setPreviewImage(data?.data?.catImg);
         }
     }
 
@@ -87,7 +65,8 @@ function CreateCategory() {
         const file = e.target.files[0];
         if (file) {
             const imageUrl = URL.createObjectURL(file);
-            setFormData({ ...formData, catImg: imageUrl });
+            setFormData({ ...formData, catImg: file });
+            setPreviewImage(imageUrl);
             setErrorData({...errorData, [name]: ""})
         }
     }
@@ -107,44 +86,85 @@ function CreateCategory() {
     const onSubmit = async () => {
         const validationErrors = validation();
         setErrorData(validationErrors)
-        setFormLoading(true);
         // console.log(formData, "login");
         if (Object.keys(validationErrors).length === 0) {
+            setFormLoading(true);
+            const token = localStorage.getItem('token');
+            let url: any = [];
+            if (formData.catImg !== "") {
+                const filterData = previewImage?.includes("blob");
+                console.log(formData.catImg, "login", filterData);
+                if (filterData) {
+                    url = await uploadToCloudinary(formData.catImg, token);
+                    console.log(url);
+                } else {
+                    url = formData?.catImg
+                }
+            }
             const form_data: any = {
                 catName: formData.catName,
                 catDes: formData.catDes,
-                catImg: formData.catImg,
+                catImg: url === 0 ? "" : url,
                 catStatus: formData.catStatus
             }
             // console.log(form_data, "login");
             try {
-                const { data } = await axios.post(DOMAIN + API.CREATE_CATEGORY, form_data, {
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${localStorage.getItem('token')}`
-                    }
-                });
-                if (data) {
-                    setFormData(initialContactData)
+                if (id !== "") {
+                    const { data } = await axios.put(`${DOMAIN + API.UPDATE_CATEGORY_BY_ID + "/" + id}`, form_data, {
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${localStorage.getItem('token')}`
+                        }
+                    });
                     // console.log(data);
-                    setSuccessMsgCtn(data?.message);
-                    localStorage.setItem('token', data.token);
-                    localStorage.setItem('user', JSON.stringify(data?.user));
-                    setTimeout(() => {
-                        setFormLoading(false)
-                        setSuccessMsgCtn("");
-                        navigate("/admin/categories");
-                    }, 1500);
+                    if (data?.success) {
+                        // console.log(data);
+                        setTimeout(() => {
+                            setFormLoading(false);
+                        }, 500);
+                        setTimeout(() => {
+                            setFormData(initialContactData);
+                            navigate("/admin/categories");
+                            showSuccess(data?.message);
+                        }, 1000);
+                    }
+                } else {
+                    const { data } = await axios.post(DOMAIN + API.CREATE_CATEGORY, form_data, {
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${localStorage.getItem('token')}`
+                        }
+                    });
+                    if (data?.success) {
+                        // console.log(data);
+                        setTimeout(() => {
+                            setFormLoading(false);
+                        }, 500);
+                        setTimeout(() => {
+                            setFormData(initialContactData);
+                            navigate("/admin/categories");
+                            showSuccess(data?.message);
+                        }, 1000);
+                    }
                 }
             } catch (err: any) {
                 // console.error("Error in sending message:", err);
-                setError(err.response?.data?.message || 'Registration failed');
-            } finally {
+                showError(err.response?.data?.message || 'Registration failed');
                 setFormLoading(false);
             }
         }
     }
     
+    const removeImage = () => {
+        setPreviewImage("");
+        setFormData({ ...formData, catImg: null });
+        fileInputRef.current.value = "";
+        setTimeout(() => {
+            console.log(previewImage, formData.catImg);
+        }, 1000)
+        
+    }
+
     return (
         <ProdCategrySec>
             <div className="prodCategryCtn">
@@ -169,16 +189,6 @@ function CreateCategory() {
                     </ButtonSec>
                 </div> 
                 <div className="detailsSec p-4">
-                    {successMsgCtn !== "" && (
-                        <Error type1 className="mt-0 pt-0 fw-bold">
-                            {successMsgCtn} 
-                        </Error>
-                    )}
-                    {error !== "" && (
-                        <Error className="mt-0 pt-0 fw-bold">
-                            {error}
-                        </Error>
-                    )}
                     <Grid container spacing={2} className="">
                         <div className="d-flex align-items-center justify-content-start">
                             <div className="iconSec me-2 mt-1">
@@ -217,9 +227,15 @@ function CreateCategory() {
                             <div className="inputField h-auto">
                                 <div className="prodtFormLabel">
                                     <label htmlFor="catImg" className="form-label">Category Image <span style={{ color: "red" }}>*</span></label>
-                                    <input type="file" name="catImg" accept="image/*" onChange={onImgnChange} className="w-100" />
+                                    <input type="file" name="catImg" accept="image/*" onChange={onImgnChange} className="w-100" ref={fileInputRef} />
                                 </div>
                                 <Error className={`${errorData.catImg ? 'mt-1 py-0' : 'm-0 p-0'}`}>{errorData.catImg}</Error>
+                                {previewImage !== "" && (
+                                    <div className="mt-3 border rounded d-inline-block p-1 position-relative" onClick={() => removeImage()}>
+                                        <Img src={previewImage} alt="image" className="size80px" />
+                                        <HighlightOffIcon className="close"/>
+                                    </div>
+                                )}
                             </div>
                         </Grid>
                         <Grid size={{ xs: 12, sm: 12, md: 12 }} className="">
@@ -244,7 +260,7 @@ function CreateCategory() {
                         </Grid>
                         <Grid size={{ xs: 12, sm: 12, md: 12 }} className="">
                             {id !== "" ? (
-                                <ButtonSec className="button button-dark rounded" onClick={updateData} type='submit'>{formLoading ? "LOADING..." : "Update Category"}</ButtonSec>
+                                <ButtonSec className="button button-dark rounded" onClick={onSubmit} type='submit'>{formLoading ? "LOADING..." : "Update Category"}</ButtonSec>
                             ) : (
                                 <ButtonSec className="button button-dark rounded" onClick={onSubmit} type='submit'>{formLoading ? "LOADING..." : "Create Category"}</ButtonSec>
                             )}

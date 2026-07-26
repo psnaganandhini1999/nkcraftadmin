@@ -1,12 +1,13 @@
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import { H3, P } from "../assets/css/styledcomponents";
 
 const Sidebar = () => {
-
+  const navigate = useNavigate();
   const clearLocalStorage = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
-    window.location.reload();
+    // window.location.reload();
+    navigate("/admin")
   }
 
   return (
@@ -39,7 +40,7 @@ const Sidebar = () => {
           👥 Customers
         </NavLink>
 
-        <NavLink to="/admin/coupons">
+        {/* <NavLink to="/admin/coupons">
           🎟 Coupons
         </NavLink>
 
@@ -53,11 +54,11 @@ const Sidebar = () => {
 
         <NavLink to="/admin/settings">
           ⚙ Settings
-        </NavLink>
+        </NavLink> */}
 
-        <P smFt onClick={() => clearLocalStorage()}>
+        <NavLink to="" onClick={() => clearLocalStorage()}>
           Logout
-        </P>
+        </NavLink>
 
       </nav>
 
